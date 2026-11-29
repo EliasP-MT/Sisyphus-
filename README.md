@@ -47,6 +47,8 @@ The delivery FSM runs on the control PC. It calls the ROS 2 robot runtime on the
 | [`restore/`](restore/README.md) | Archived calibration, taught poses, model downloads, and pinned dependencies from the control PC. |
 | [`docs/`](docs/) | [ROS 2 runtime architecture](docs/ros2-runtime.md), [RDK troubleshooting](docs/rdk-troubleshooting.md), and project photos. |
 
+During the 48 hours the team also explored mailbox SLAM, a MuJoCo digital twin with deep RL for the arm, and imitation learning with SO-101 arms. They were not kept in the final robot; the code and the reasons are on the [`draft`](https://github.com/EliasP-MT/Sisyphus-/tree/draft) branch.
+
 ## Team
 
 Evan Ayoub, Balthazar Bolze, Jérôme Courdacy, Vincent Lellu, Martin Mayer, and Elias Pajot built Sisyphus at the Leukerbad Robotics Hackathon.
