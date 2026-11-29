@@ -1,0 +1,10 @@
+# Simulation + RL (CPU)
+mujoco==3.3.7
+gymnasium==1.2.2
+numpy==1.26.4
+scipy==1.14.1
+stable-baselines3==2.7.0
+tensorboard==2.20.0
+# One-time STEP -> mesh conversion
+cadquery-ocp==7.7.2
+coacd==1.0.5

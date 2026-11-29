@@ -1,0 +1,287 @@
+diff --git a/ros2_robot/postal_station/postal_station/web_node.py b/ros2_robot/postal_station/postal_station/web_node.py
+index b86d768..2a17d28 100644
+--- a/ros2_robot/postal_station/postal_station/web_node.py
++++ b/ros2_robot/postal_station/postal_station/web_node.py
+@@ -29,7 +29,7 @@ from rclpy.action import ActionClient
+ from rclpy.callback_groups import ReentrantCallbackGroup
+ from rclpy.executors import ExternalShutdownException, MultiThreadedExecutor
+ from rclpy.node import Node
+-from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
++from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+ from sensor_msgs.msg import CompressedImage, JointState
+ from std_msgs.msg import String
+ 
+@@ -87,7 +87,20 @@ class Station(Node):
+         self.create_subscription(JointState, '/robot/joint_states', self.keep('joints'), qos_profile_sensor_data)
+         self.create_subscription(String, '/station/arm/status', self.on_arm_status, 10)
+         self.create_subscription(Odometry, '/robot/base/odom', self.on_odom, qos_profile_sensor_data)
++        self.slam, self.slam_time, self.slam_frame = None, 0., None
++        self.create_subscription(String, '/slam/status', self.on_slam_status, 10)
++        self.create_subscription(CompressedImage, '/slam/image/compressed', self.on_slam_image,
++                                 qos_profile_sensor_data)
++        self.slam_cmd = self.create_publisher(String, '/slam/command', 10)
++        self.slam_photos = {}
+         self.detect_result, self.detect_frame = None, None
++        # OCR bridge: the robot's SLAM has no OCR model; it publishes the rectified label and
++        # the PC reads it with the station OCR worker (base_ocr), then answers on /slam/ocr_result.
++        self.ocr_result_pub = self.create_publisher(String, '/slam/ocr_result', 10)
++        self.create_subscription(String, '/slam/ocr_request', self.on_ocr_request, 10)
++        self.create_subscription(String, '/slam/photos', self.on_slam_photos,
++                                 QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
++                                            durability=DurabilityPolicy.TRANSIENT_LOCAL))
+         for i, cam in self.cameras.items():
+             self.create_subscription(CompressedImage, f'/robot/camera_{i}/image/compressed', cam.update,
+                                      qos_profile_sensor_data)
+@@ -112,6 +125,12 @@ class Station(Node):
+                 self.received[name] = time.time()
+         return store
+ 
++    def on_slam_status(self, msg):
++        try:
++            self.slam, self.slam_time = json.loads(msg.data), time.time()
++        except ValueError:
++            pass
++
+     def detect_mailboxes(self, camera, frames=DETECT_FRAMES):
+         """Run the mailbox detector (+ OCR) on several successive frames of the camera and keep every
+         match: a label whose name was read in any frame keeps it (one frame alone often misses a name)."""
+@@ -303,6 +322,54 @@ class Station(Node):
+                 'target_xyz_m': [round(v, 4) for v in target], 'slot_base_m': label['slot_base_m'],
+                 'ik': {k: ik[k] for k in ('position_error_m', 'axis_error_deg', 'tip_xyz_m')}}
+ 
++    def on_ocr_request(self, msg):
++        threading.Thread(target=self.serve_ocr, args=(msg.data,), daemon=True).start()
++
++    def serve_ocr(self, data):
++        reply = {'id': None, 'success': False, 'message': 'malformed request'}
++        try:
++            request = json.loads(data)
++            reply['id'] = request['id']
++            http = urllib.request.Request('http://127.0.0.1:8894/regions',
++                                          json.dumps({'image_b64': request['image_b64']}).encode(),
++                                          {'Content-Type': 'application/json'})
++            reply = {'id': request['id'], **json.load(urllib.request.urlopen(http, timeout=60))}
++        except Exception as exc:
++            reply['message'] = f'station OCR failed: {exc}'
++        self.ocr_result_pub.publish(String(data=json.dumps(reply)))
++
++    def on_slam_photos(self, msg):
++        import base64
++        try:
++            self.slam_photos = {k: base64.b64decode(v) for k, v in json.loads(msg.data).items()}
++        except (ValueError, TypeError):
++            pass
++
++    def on_slam_image(self, msg):
++        self.slam_frame = bytes(msg.data)
++
++    def slam_start(self, execute):
++        status = self.slam if time.time() - self.slam_time < 3 else None
++        if status is None:
++            return {'success': False, 'message': 'SLAM node on the robot is not answering (postal-slam.service?)'}
++        if status.get('active'):
++            return {'success': False, 'message': 'A SLAM run is already active'}
++        sup = self.supervisor
++        if sup is None or sup.state != 1:
++            return {'success': False, 'message': 'Supervisor is not ACTIVE: acknowledge in this panel first'}
++        poses = self.call('list')
++        scan = next((p for p in poses.poses if p.name == 'scan'), None) if poses.success else None
++        if scan is None:
++            return {'success': False, 'message': 'Pose "scan" not found on the robot'}
++        with self.lock:
++            motors = {m.motor_id: m for m in self.motors.motors} if self.motors else {}
++        off = [abs(motors[i + 1].position_ticks - scan.ticks[i]) if i + 1 in motors else 9999 for i in range(7)]
++        if max(off) > 40:
++            return {'success': False, 'message': 'Arm is not at the "scan" pose (largest joint error '
++                    f'{max(off)} ticks > 40): go to scan first; the arm must not move during SLAM'}
++        self.slam_cmd.publish(String(data=json.dumps({'cmd': 'start', 'execute': bool(execute)})))
++        return {'success': True, 'message': 'SLAM start sent' + ('' if execute else ' (proposals only: the robot will not move)')}
++
+     def on_arm_status(self, msg):
+         try:
+             self.arm_status = json.loads(msg.data)
+@@ -410,6 +477,8 @@ class Station(Node):
+                 'supervisor': msg_dict(sup) if sup else None, 'motors': msg_dict(motors)['motors'] if motors else [],
+                 'joints': dict(zip(joints.name, joints.position)) if joints else {},
+                 'cameras': cams, 'arm_status': self.arm_status, 'task': self.tasks.snapshot(),
++                'slam': dict(status=self.slam, age_s=(now - self.slam_time) if self.slam_time else None,
++                             photos={k: len(v) for k, v in self.slam_photos.items()}),
+                 'detect': self.detect_result, 'go': go, 'planner': self.planner_status}
+ 
+     def api(self, path, body):
+@@ -458,6 +527,13 @@ class Station(Node):
+             return self.slot_plan(body)
+         if path == '/api/detect':
+             return self.detect_mailboxes(int(body.get('camera', 2)))
++        if path == '/api/slam/start':
++            return self.slam_start(bool(body.get('execute', True)))
++        if path == '/api/slam/stop':
++            for _ in range(3):
++                self.slam_cmd.publish(String(data=json.dumps({'cmd': 'stop'})))
++            self.base_cmd = None
++            return {'success': True, 'message': 'SLAM stop sent; the base stops, the arm is not touched'}
+         if path == '/api/task/plan':
+             return self.tasks.prepare(str(body['task']), float(body.get('speed_factor', 1.)), int(body.get('ocr_camera', 1)),
+                                       body.get('params') or {})
+@@ -534,10 +610,19 @@ def make_handler(station):
+                 return self.send(200, station.page.replace('__TOKEN__', station.token).encode(),
+                                  'text/html; charset=utf-8')
+             params = dict(p.partition('=')[::2] for p in query.split('&') if p)
++            if path.startswith('/slam_box/') and path.endswith('.jpg'):
++                photo = station.slam_photos.get(path[10:-4])
++                if not self.authorized(params.get('token')) or photo is None:
++                    return self.send(404, {'error': 'no photo'})
++                return self.send(200, photo, 'image/jpeg')
+             if path == '/detect_frame.jpg':
+                 if not self.authorized(params.get('token')) or station.detect_frame is None:
+                     return self.send(404, {'error': 'no frame'})
+                 return self.send(200, station.detect_frame, 'image/jpeg')
++            if path == '/slam_frame.jpg':
++                if not self.authorized(params.get('token')) or station.slam_frame is None:
++                    return self.send(404, {'error': 'no frame'})
++                return self.send(200, station.slam_frame, 'image/jpeg')
+             if path == '/ocr_frame.jpg':
+                 frame = getattr(station.tasks, 'last_frame', None)
+                 if not self.authorized(params.get('token')) or frame is None:
+diff --git a/ros2_robot/postal_station/web/index.html b/ros2_robot/postal_station/web/index.html
+index 160f9a9..f1245f4 100644
+--- a/ros2_robot/postal_station/web/index.html
++++ b/ros2_robot/postal_station/web/index.html
+@@ -82,6 +82,20 @@ progress{width:100%}.banner{padding:8px 10px;border-radius:6px;margin:4px 0}.ban
+       <div class="muted" id="slotMsg"></div></div></div>
+ </section>
+ 
++<section class="wide" id="slamBox"><h2>SLAM — mailbox map</h2>
++  <div class="row"><span id="slamPhase" class="pill">?</span> <b id="slamBoxes"></b>
++    <button id="slamRun" class="primary">Map the mailboxes (the base moves)</button>
++    <button id="slamDry">Observe only (no motion)</button>
++    <button id="slamStop" class="danger">Stop</button></div>
++  <progress id="slamProgress" max="1" value="0" hidden></progress>
++  <div id="slamMsg" class="muted"></div>
++  <div class="row" style="align-items:flex-start">
++    <canvas id="slamMap" width="440" height="440" style="border:1px solid var(--line);border-radius:6px;background:#fbfcfd;max-width:100%"></canvas>
++    <img id="slamImg" alt="last SLAM frame" hidden style="height:150px;border-radius:6px;border:1px solid var(--line)">
++    <div class="scroll" style="flex:1;min-width:300px"><table id="slamTable"><thead><tr><th class="l">Box</th><th class="l">Photo</th><th class="l">Name</th><th>x (m)</th><th>y (m)</th><th>z (m)</th><th>Facing</th><th>Views</th></tr></thead><tbody></tbody></table>
++    <div id="slamSource" class="muted"></div></div></div>
++  <div class="muted">Steps: place the robot facing the wall <b>at the reading distance</b> (it keeps that distance). It slides 1.5 m to the right (heading unchanged, arm stays at <b>scan</b>), finds every box and reads the names on this first pass. Only boxes whose name could not be read are then visited again, one by one, from the same distance. The map (names + positions relative to the start pose) is saved on the robot only when the whole survey completes. Clear the area first: there is no obstacle avoidance.</div>
++</section>
+ 
+ <section class="wide"><h2>Cameras</h2>
+   <div class="cams">
+@@ -230,6 +244,7 @@ function render() {
+   if (st.message) $('planBox').dataset.status = st.stage + ': ' + st.message;
+   renderPlan();
+   renderTask(s.task);
++  renderSlam(s.slam);
+   renderDetect(s.detect);
+ }
+ const INSERT_TASKS = ['insert_letter', 'pick_deliver', 'deliver_all'];
+@@ -284,6 +299,95 @@ function renderDetect(d) {
+   for (const r of document.querySelectorAll('input[name=slotpick]')) r.onchange = () => { slotLabel = parseInt(r.value); };
+   if (d.frame_id !== detectFrameId) { detectFrameId = d.frame_id; $('detectImg').hidden = false; $('detectImg').src = `/detect_frame.jpg?token=${encodeURIComponent(TOKEN)}&t=${d.frame_id}`; }
+ }
++let slamFrameKey = '';
++// Top-down map, robot start pose at the origin: x forward (up), y left (left). Box 25 x 30.5 cm
++// footprint from the label frame (x right of the face, z into the box).
++function drawSlamMap(boxes, st) {
++  const cv = $('slamMap'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
++  const cs = getComputedStyle(document.documentElement);
++  g.clearRect(0, 0, W, H);
++  const rot = (v) => [-v[1], -v[0]];                 // (x fwd, y left) -> screen offset (right, down)
++  const shapes = boxes.map(b => {
++    const T = b.T_map_tag, n0 = b.outward_normal_xyz;
++    if (!T || !n0) return null;
++    const hn = Math.hypot(n0[0], n0[1]) || 1, n = [n0[0] / hn, n0[1] / hn];  // face normal, towards the viewer
++    const right = [-n[1], n[0]];                      // the viewer's right along the face (label x)
++    const t = [T[0][3], T[1][3]];                      // label centre
++    // Box front face 30.5 cm wide, 25 cm deep (slam/config/letterbox.json); the label centre is taken
++    // 4 cm from the left edge, so the face centre is 11.25 cm to its right.
++    const c = [t[0] + 0.1125 * right[0] - 0.125 * n[0], t[1] + 0.1125 * right[1] - 0.125 * n[1]];
++    const pts = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) =>
++      [c[0] + i * 0.1525 * right[0] + j * 0.125 * n[0], c[1] + i * 0.1525 * right[1] + j * 0.125 * n[1]]);
++    return {b, c, pts, label: t, n};
++  }).filter(Boolean);
++  let ext = 0.6;
++  shapes.forEach(s => s.pts.forEach(p => { ext = Math.max(ext, Math.abs(p[0]), Math.abs(p[1])); }));
++  ext = Math.ceil((ext + 0.1) * 4) / 4;
++  const sc = (Math.min(W, H) / 2 - 18) / ext, cx = W / 2, cy = H / 2;
++  const P = p => { const r = rot(p); return [cx + r[0] * sc, cy + r[1] * sc]; };
++  g.font = '11px system-ui'; g.lineWidth = 1;
++  for (let m = -ext; m <= ext + 1e-6; m += 0.25) {       // 25 cm grid
++    g.strokeStyle = Math.abs(m) < 1e-6 ? '#9aa3b2' : '#e3e6ec';
++    let a = P([m, -ext]), b = P([m, ext]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
++    a = P([-ext, m]); b = P([ext, m]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
++    if (Math.abs(m % 0.5) < 1e-6 && Math.abs(m) > 1e-6) { g.fillStyle = '#8a93a3'; const l = P([m, -ext]); g.fillText(m.toFixed(1) + ' m', l[0] + 2, cy + 12); }
++  }
++  g.fillStyle = '#8a93a3'; g.fillText('x fwd', cx + 4, 12); g.fillText('y left', 6, cy - 6);
++  const failed = (st && st.failed) || {}, target = st && st.target_id;
++  shapes.forEach(s => {
++    const named = !!s.b.name, bad = failed[s.b.id];
++    g.beginPath(); s.pts.forEach((p, i) => { const q = P(p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath();
++    g.fillStyle = named ? 'rgba(17,130,59,.18)' : 'rgba(120,130,150,.18)'; g.fill();
++    g.lineWidth = s.b.id === target ? 3 : 1.5; g.strokeStyle = bad ? '#c4262e' : (named ? '#11823b' : '#667085'); g.stroke();
++    const q0 = P(s.pts[0]), q1 = P(s.pts[1]);                   // the face the label is on
++    g.beginPath(); g.moveTo(q0[0], q0[1]); g.lineTo(q1[0], q1[1]); g.lineWidth = 4; g.strokeStyle = '#2457c5'; g.stroke();
++    const lp = P([s.label[0], s.label[1]]); g.fillStyle = '#2457c5'; g.beginPath(); g.arc(lp[0], lp[1], 3, 0, 7); g.fill();
++    const cp = P(s.c); g.fillStyle = '#1d2330'; g.font = 'bold 11px system-ui';
++    g.fillText((s.b.name || s.b.id.replace('mailbox_', '#')) + ' z' + Math.round(((s.b.position_xyz_m || [0, 0, 0])[2]) * 100), cp[0] - 22, cp[1] + 4);
++  });
++  const o = P([0, 0]);                                              // robot: Kiwi base at the start pose
++  g.beginPath(); g.arc(o[0], o[1], 0.12 * sc, 0, 7); g.fillStyle = 'rgba(36,87,197,.15)'; g.fill();
++  g.lineWidth = 2; g.strokeStyle = '#2457c5'; g.stroke();
++  const f = P([0.2, 0]); g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(f[0], f[1]); g.stroke();
++  g.fillStyle = '#2457c5'; g.font = '11px system-ui'; g.fillText('start', o[0] + 8, o[1] + 14);
++}
++function renderSlam(slam) {
++  const st = slam && slam.status, alive = st && slam.age_s !== null && slam.age_s < 3;
++  if (!alive) {
++    pill($('slamPhase'), 'SLAM node: not answering', 'bad');
++    $('slamMsg').textContent = 'The SLAM service on the robot is not publishing (systemctl --user status postal-slam).';
++    $('slamRun').disabled = $('slamDry').disabled = true;
++    return;
++  }
++  const active = !!st.active, phase = st.phase || '?';
++  pill($('slamPhase'), phase, ['complete'].includes(phase) ? 'ok' : (['fault', 'refused', 'incomplete', 'stopped'].includes(phase) ? 'bad' : (active ? 'warn' : '')));
++  $('slamRun').disabled = $('slamDry').disabled = active;
++  const live = (st.mailboxes || []).length || active || ['complete', 'fault', 'stopped', 'incomplete'].includes(phase);
++  const boxes = live ? (st.mailboxes || []) : ((st.stored_map && st.stored_map.mailboxes) || []);
++  drawSlamMap(boxes, live ? st : {});
++  $('slamBoxes').textContent = `${boxes.length} box${boxes.length === 1 ? '' : 'es'}`;
++  const p = st.scan_fraction !== undefined ? st.scan_fraction : Math.min(1, (st.scan_progress_rad || 0) / (2 * Math.PI));
++  $('slamProgress').hidden = !(active || p > 0); $('slamProgress').value = p;
++  const bits = [];
++  if (st.reason) bits.push(esc(st.reason));
++  if (st.error) bits.push('<b class="bad">' + esc(st.error) + '</b>');
++  if (st.blockers && st.blockers.length && !active) bits.push('blockers: ' + esc(st.blockers.join('; ')));
++  if (st.target_id) bits.push('target ' + esc(st.target_id));
++  if (st.reading_distance_m) bits.push(`first pass at ${(st.reading_distance_m * 100).toFixed(0)} cm from the wall` + (st.second_pass_standoff_m ? `; second pass (unread boxes) at ${(st.second_pass_standoff_m * 100).toFixed(0)} cm` : ''));
++  if (st.execution_enabled === false && active) bits.push('<b class="warn">observe only: the base does not move</b>');
++  (st.geometry_warnings || []).forEach(w => bits.push('<span class="warn">' + esc(w) + '</span>'));
++  $('slamMsg').innerHTML = bits.join('<br>');
++  $('slamTable').tBodies[0].innerHTML = boxes.map(b => {
++    const n = b.outward_normal_xyz || [0, 0, 0], pos = b.position_xyz_m || [0, 0, 0];
++    const ph = (slam.photos || {})[b.id];
++    const photo = ph ? `<img src="/slam_box/${encodeURIComponent(b.id)}.jpg?token=${encodeURIComponent(TOKEN)}&v=${ph}" alt="${esc(b.id)}" style="height:64px;border-radius:4px;border:1px solid var(--line)">` : '<span class="muted">no photo</span>';
++    return `<tr><td class="l">${esc(b.id)}</td><td class="l">${photo}</td><td class="l ${b.name ? 'ok' : 'muted'}"><b>${esc(b.name || '—')}</b></td>` +
++      `<td>${fmt(pos[0], 3)}</td><td>${fmt(pos[1], 3)}</td><td>${fmt(pos[2], 3)}</td><td>${fmt(Math.atan2(n[1], n[0]) * 180 / Math.PI, 0)}°</td><td>${b.observations ?? ''}</td></tr>`;
++  }).join('');
++  $('slamSource').textContent = live ? 'live map of this run' : (st.stored_map ? 'saved map, ' + new Date(st.stored_map.saved_at * 1000).toLocaleString() : 'no saved map yet');
++  const key = phase + ':' + (st.scan_fraction || 0).toFixed(2) + ':' + boxes.length;
++  if (active && key !== slamFrameKey) { slamFrameKey = key; $('slamImg').hidden = false; $('slamImg').src = `/slam_frame.jpg?token=${encodeURIComponent(TOKEN)}&t=${Date.now()}`; }
++}
+ function renderPlan() {
+   const st = $('planBox').dataset.status || '';
+   if (!plan) { $('planBox').innerHTML = esc(st || 'No plan.'); $('execute').disabled = true; return; }
+@@ -341,6 +445,12 @@ $('detectRun').onclick = async () => {
+   $('detectRun').disabled = false;
+   if (r.success === false) $('detectMsg').textContent = r.message;
+ };
++$('slamRun').onclick = () => {
++  if (!confirm('The base will slide 1.5 m to the right along the wall, reading the names on the way (it keeps its distance to the wall). Start facing the wall at the reading distance, with 1.5 m free on its right. The arm must be at "scan". Clear the area (no obstacle avoidance). Start?')) return;
++  act('/api/slam/start', {execute: true}, 'slam start');
++};
++$('slamDry').onclick = () => act('/api/slam/start', {execute: false}, 'slam observe');
++$('slamStop').onclick = () => act('/api/slam/stop', {}, 'slam stop');
+ $('ack').onclick = () => act('/api/ack', {}, 'acknowledge');
+ $('armOn').onclick = () => act('/api/torque', {group: 'arm', enable: true}, 'arm torque on');
+ $('armOff').onclick = () => {

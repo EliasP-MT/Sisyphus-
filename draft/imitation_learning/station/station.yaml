@@ -1,0 +1,23 @@
+drivers:
+  st3215:
+    enabled: true
+    current-threshold: 100
+    deadband: 20
+  vesc-trampa:
+    enabled: true
+    port-baud-rate: 115200
+  system-info: true
+  usb-video:
+    enabled: true
+    resize_target: 224
+    frame-skip: 0
+    formats:            # low-res MJPEG: keeps USB/IP (WSL) bandwidth low, steady 10 Hz frames
+      - format: "640x480@30fps,MJPG"
+      - format: "1280x720@30fps,MJPG"
+inference:
+- queue-id: inference/normvla
+  shm: /dev/shm/normvla
+  shm-size-mb: 12
+  format: normvla
+  st3215-bus: 5A7C121557   # SO-101 follower (baltha_SO101); main uses auto
+  update-interval: 100ms

@@ -1,0 +1,662 @@
+{
+ "source": "full_robot_box_complete.step",
+ "source_sha256": "7248490e2f068d324c7f5b1c99cc8f8e00b4879e71c399fcebae9aa60097bc0d",
+ "frame": "robot CAD frame, metres, z up",
+ "floor_z_m": -0.0929111248432,
+ "arm_mount": {
+  "xyz_m": [
+   -0.003491405020416332,
+   0.018883071383106135,
+   6.795564430110701e-06
+  ],
+  "rotation_matrix": [
+   [
+    0.9922908197847256,
+    0.12393072493223539,
+    0.00032309244463003123
+   ],
+   [
+    -0.12393075247434648,
+    0.9922908667105205,
+    6.658848436685849e-05
+   ],
+   [
+    -0.00031234932276982125,
+    -0.0001061162315219022,
+    0.9999999455886214
+   ]
+  ],
+  "icp_rms_m": 0.0009602907386159225
+ },
+ "arm_link_centroids_m": {
+  "Gripper_Base_v1_1": [
+   0.035964045830989215,
+   0.3077155811132676,
+   0.21829036528696857
+  ],
+  "Gripper_Gear_v1_1": [
+   0.03837529044569063,
+   0.32463394417918406,
+   0.21844909216808436
+  ],
+  "Gripper_Jaw_01_v1_1": [
+   0.0680500616335622,
+   0.3339872295594535,
+   0.2157807176558234
+  ],
+  "Gripper_Jaw_02_v1_1": [
+   0.012525039761970936,
+   0.34190625064218105,
+   0.2214244785089668
+  ],
+  "Joint_01_1": [
+   0.003179203238828048,
+   0.0715613154903872,
+   0.04605853539678935
+  ],
+  "Joint_02_1": [
+   0.002132810799372621,
+   0.060254673393486904,
+   0.1307699943303845
+  ],
+  "Joint_03_v1_1": [
+   0.0035158063891691737,
+   0.06225600752231751,
+   0.21074014630470272
+  ],
+  "Joint_04_v1_1": [
+   0.01347692656064979,
+   0.1425912925410087,
+   0.21952980610651873
+  ],
+  "Joint_05_v1_1": [
+   0.018726529062179996,
+   0.1937287543536184,
+   0.2194925511496859
+  ],
+  "Joint_06_v1_1": [
+   0.02801455990638675,
+   0.2531499777545159,
+   0.2199789869517197
+  ],
+  "ST3215_1_v1_1": [
+   0.00020994162496045364,
+   0.048858186059342806,
+   0.030005187365427267
+  ],
+  "ST3215_2_v1_1": [
+   0.0008331870268792032,
+   0.060901106675263515,
+   0.078319743534568
+  ],
+  "ST3215_3_v1_1": [
+   0.0005229250068809892,
+   0.060145262594015994,
+   0.16939082662269414
+  ],
+  "ST3215_4_v1_1": [
+   0.004598897311519601,
+   0.08429525947253692,
+   0.21880010315354984
+  ],
+  "ST3215_5_v1_1": [
+   0.01603860533788031,
+   0.16002337729448038,
+   0.23171532018589405
+  ],
+  "ST3215_6_v1_1": [
+   0.020812305769039148,
+   0.208848885471185,
+   0.21929286246485244
+  ],
+  "ST3215_7_v1_1": [
+   0.029046694582758426,
+   0.2574919125401049,
+   0.23151102399173573
+  ],
+  "ST3215_8_v1_1": [
+   0.034945020147236876,
+   0.30210239189776283,
+   0.20616605238952448
+  ],
+  "base_link": [
+   -0.0018820581021665134,
+   0.03188441071439753,
+   0.01955139529225184
+  ]
+ },
+ "static_parts": [
+  {
+   "name": "DISPENSER Letter box / A1 Lower stage assy / LS Lower stage housing",
+   "visual": "visual/000_LS_Lower_stage_housing.obj",
+   "volume_cm3": 283.17,
+   "collision": [
+    "collision/000_LS_Lower_stage_housing_00.obj",
+    "collision/000_LS_Lower_stage_housing_01.obj",
+    "collision/000_LS_Lower_stage_housing_02.obj",
+    "collision/000_LS_Lower_stage_housing_03.obj",
+    "collision/000_LS_Lower_stage_housing_04.obj",
+    "collision/000_LS_Lower_stage_housing_05.obj",
+    "collision/000_LS_Lower_stage_housing_06.obj",
+    "collision/000_LS_Lower_stage_housing_07.obj",
+    "collision/000_LS_Lower_stage_housing_08.obj",
+    "collision/000_LS_Lower_stage_housing_09.obj",
+    "collision/000_LS_Lower_stage_housing_10.obj",
+    "collision/000_LS_Lower_stage_housing_11.obj",
+    "collision/000_LS_Lower_stage_housing_12.obj",
+    "collision/000_LS_Lower_stage_housing_13.obj",
+    "collision/000_LS_Lower_stage_housing_14.obj",
+    "collision/000_LS_Lower_stage_housing_15.obj",
+    "collision/000_LS_Lower_stage_housing_16.obj",
+    "collision/000_LS_Lower_stage_housing_17.obj",
+    "collision/000_LS_Lower_stage_housing_18.obj",
+    "collision/000_LS_Lower_stage_housing_19.obj",
+    "collision/000_LS_Lower_stage_housing_20.obj",
+    "collision/000_LS_Lower_stage_housing_21.obj",
+    "collision/000_LS_Lower_stage_housing_22.obj",
+    "collision/000_LS_Lower_stage_housing_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  },
+  {
+   "name": "DISPENSER Letter box / A1 Lower stage assy / RL Roller / RL1 Shaft (D10, print flat)",
+   "visual": "visual/001_RL1_Shaft_D10_print_flat.obj",
+   "volume_cm3": 6.63,
+   "collision": [
+    "collision/001_RL1_Shaft_D10_print_flat_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "DISPENSER Letter box / A1 Lower stage assy / RL Roller / RL2 Wheel + horn flange (print pins up)",
+   "visual": "visual/002_RL2_Wheel_horn_flange_print_pins_up.obj",
+   "volume_cm3": 15.88,
+   "collision": [
+    "collision/002_RL2_Wheel_horn_flange_print_pins_up_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "DISPENSER Letter box / A1 Lower stage assy / SC Servo hold-down pad",
+   "visual": "visual/003_SC_Servo_hold_down_pad.obj",
+   "volume_cm3": 2.47,
+   "collision": [
+    "collision/003_SC_Servo_hold_down_pad_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "DISPENSER Letter box / A1 Lower stage assy / TY Tyre TPU",
+   "visual": "visual/004_TY_Tyre_TPU.obj",
+   "volume_cm3": 4.22,
+   "collision": [
+    "collision/004_TY_Tyre_TPU_00.obj",
+    "collision/004_TY_Tyre_TPU_01.obj",
+    "collision/004_TY_Tyre_TPU_02.obj",
+    "collision/004_TY_Tyre_TPU_03.obj",
+    "collision/004_TY_Tyre_TPU_04.obj",
+    "collision/004_TY_Tyre_TPU_05.obj",
+    "collision/004_TY_Tyre_TPU_06.obj",
+    "collision/004_TY_Tyre_TPU_07.obj",
+    "collision/004_TY_Tyre_TPU_08.obj",
+    "collision/004_TY_Tyre_TPU_09.obj",
+    "collision/004_TY_Tyre_TPU_10.obj",
+    "collision/004_TY_Tyre_TPU_11.obj",
+    "collision/004_TY_Tyre_TPU_12.obj",
+    "collision/004_TY_Tyre_TPU_13.obj"
+   ],
+   "collision_method": "coacd(14)"
+  },
+  {
+   "name": "DISPENSER Letter box / A1 Lower stage assy / STS3215 servo 12V (purchased) / STS3215",
+   "visual": "visual/005_STS3215.obj",
+   "volume_cm3": 34.18,
+   "collision": [
+    "collision/005_STS3215_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "DISPENSER Letter box / A2 Upper stage assy / GT Adjustable gate",
+   "visual": "visual/006_GT_Adjustable_gate.obj",
+   "volume_cm3": 14.82,
+   "collision": [
+    "collision/006_GT_Adjustable_gate_00.obj"
+   ],
+   "collision_method": "coacd(1)"
+  },
+  {
+   "name": "etage2_box_elias",
+   "visual": "visual/007_etage2_box_elias.obj",
+   "volume_cm3": 132.89,
+   "collision": [
+    "collision/007_etage2_box_elias_00.obj",
+    "collision/007_etage2_box_elias_01.obj",
+    "collision/007_etage2_box_elias_02.obj",
+    "collision/007_etage2_box_elias_03.obj",
+    "collision/007_etage2_box_elias_04.obj",
+    "collision/007_etage2_box_elias_05.obj",
+    "collision/007_etage2_box_elias_06.obj",
+    "collision/007_etage2_box_elias_07.obj",
+    "collision/007_etage2_box_elias_08.obj",
+    "collision/007_etage2_box_elias_09.obj",
+    "collision/007_etage2_box_elias_10.obj",
+    "collision/007_etage2_box_elias_11.obj",
+    "collision/007_etage2_box_elias_12.obj",
+    "collision/007_etage2_box_elias_13.obj",
+    "collision/007_etage2_box_elias_14.obj",
+    "collision/007_etage2_box_elias_15.obj",
+    "collision/007_etage2_box_elias_16.obj",
+    "collision/007_etage2_box_elias_17.obj"
+   ],
+   "collision_method": "coacd(18)"
+  },
+  {
+   "name": "REF LeKiwi / 94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-1",
+   "visual": "visual/008_94868A713_NO_THREADS_Female_Threaded_Hex_Standoff_1.obj",
+   "volume_cm3": 0.78,
+   "collision": []
+  },
+  {
+   "name": "REF LeKiwi / 94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-2",
+   "visual": "visual/009_94868A713_NO_THREADS_Female_Threaded_Hex_Standoff_2.obj",
+   "volume_cm3": 0.78,
+   "collision": []
+  },
+  {
+   "name": "REF LeKiwi / 94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-3",
+   "visual": "visual/010_94868A713_NO_THREADS_Female_Threaded_Hex_Standoff_3.obj",
+   "volume_cm3": 0.78,
+   "collision": []
+  },
+  {
+   "name": "REF LeKiwi / 94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-4",
+   "visual": "visual/011_94868A713_NO_THREADS_Female_Threaded_Hex_Standoff_4.obj",
+   "volume_cm3": 0.78,
+   "collision": []
+  },
+  {
+   "name": "REF LeKiwi / 94868A713_NO-THREADS_Female-Threaded-Hex-Standoff-5",
+   "visual": "visual/012_94868A713_NO_THREADS_Female_Threaded_Hex_Standoff_5.obj",
+   "volume_cm3": 0.78,
+   "collision": []
+  },
+  {
+   "name": "REF LeKiwi / 94868A713_NO-THREADS_Female-Threaded-Hex-Standoff",
+   "visual": "visual/013_94868A713_NO_THREADS_Female_Threaded_Hex_Standoff.obj",
+   "volume_cm3": 0.78,
+   "collision": []
+  },
+  {
+   "name": "REF LeKiwi / Battery---Battery-5.2-Ah-DC5521-Plug-v2",
+   "visual": "visual/014_Battery_Battery_5_2_Ah_DC5521_Plug_v2.obj",
+   "volume_cm3": 155.58,
+   "collision": [
+    "collision/014_Battery_Battery_5_2_Ah_DC5521_Plug_v2_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "REF LeKiwi / ST3215_Servo_Motor-v1-1",
+   "visual": "visual/015_ST3215_Servo_Motor_v1_1.obj",
+   "volume_cm3": 34.27,
+   "collision": [
+    "collision/015_ST3215_Servo_Motor_v1_1_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "REF LeKiwi / ST3215_Servo_Motor-v1-2",
+   "visual": "visual/016_ST3215_Servo_Motor_v1_2.obj",
+   "volume_cm3": 34.27,
+   "collision": [
+    "collision/016_ST3215_Servo_Motor_v1_2_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "REF LeKiwi / ST3215_Servo_Motor-v1",
+   "visual": "visual/017_ST3215_Servo_Motor_v1.obj",
+   "volume_cm3": 34.41,
+   "collision": [
+    "collision/017_ST3215_Servo_Motor_v1_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "REF LeKiwi / base_plate_layer1-v5",
+   "visual": "visual/018_base_plate_layer1_v5.obj",
+   "volume_cm3": 248.91,
+   "collision": [
+    "collision/018_base_plate_layer1_v5_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "REF LeKiwi / base_plate_layer2-v3",
+   "visual": "visual/019_base_plate_layer2_v3.obj",
+   "volume_cm3": 245.0,
+   "collision": [
+    "collision/019_base_plate_layer2_v3_00.obj"
+   ],
+   "collision_method": "hull"
+  },
+  {
+   "name": "REF LeKiwi / drive_motor_mount-v11-1",
+   "visual": "visual/020_drive_motor_mount_v11_1.obj",
+   "volume_cm3": 6.02,
+   "collision": [
+    "collision/020_drive_motor_mount_v11_1_00.obj",
+    "collision/020_drive_motor_mount_v11_1_01.obj",
+    "collision/020_drive_motor_mount_v11_1_02.obj",
+    "collision/020_drive_motor_mount_v11_1_03.obj",
+    "collision/020_drive_motor_mount_v11_1_04.obj",
+    "collision/020_drive_motor_mount_v11_1_05.obj",
+    "collision/020_drive_motor_mount_v11_1_06.obj",
+    "collision/020_drive_motor_mount_v11_1_07.obj",
+    "collision/020_drive_motor_mount_v11_1_08.obj",
+    "collision/020_drive_motor_mount_v11_1_09.obj",
+    "collision/020_drive_motor_mount_v11_1_10.obj",
+    "collision/020_drive_motor_mount_v11_1_11.obj",
+    "collision/020_drive_motor_mount_v11_1_12.obj",
+    "collision/020_drive_motor_mount_v11_1_13.obj",
+    "collision/020_drive_motor_mount_v11_1_14.obj",
+    "collision/020_drive_motor_mount_v11_1_15.obj"
+   ],
+   "collision_method": "coacd(16)"
+  },
+  {
+   "name": "REF LeKiwi / drive_motor_mount-v11-2",
+   "visual": "visual/021_drive_motor_mount_v11_2.obj",
+   "volume_cm3": 6.02,
+   "collision": [
+    "collision/021_drive_motor_mount_v11_2_00.obj",
+    "collision/021_drive_motor_mount_v11_2_01.obj",
+    "collision/021_drive_motor_mount_v11_2_02.obj",
+    "collision/021_drive_motor_mount_v11_2_03.obj",
+    "collision/021_drive_motor_mount_v11_2_04.obj",
+    "collision/021_drive_motor_mount_v11_2_05.obj",
+    "collision/021_drive_motor_mount_v11_2_06.obj",
+    "collision/021_drive_motor_mount_v11_2_07.obj",
+    "collision/021_drive_motor_mount_v11_2_08.obj",
+    "collision/021_drive_motor_mount_v11_2_09.obj",
+    "collision/021_drive_motor_mount_v11_2_10.obj",
+    "collision/021_drive_motor_mount_v11_2_11.obj",
+    "collision/021_drive_motor_mount_v11_2_12.obj",
+    "collision/021_drive_motor_mount_v11_2_13.obj",
+    "collision/021_drive_motor_mount_v11_2_14.obj",
+    "collision/021_drive_motor_mount_v11_2_15.obj",
+    "collision/021_drive_motor_mount_v11_2_16.obj",
+    "collision/021_drive_motor_mount_v11_2_17.obj",
+    "collision/021_drive_motor_mount_v11_2_18.obj",
+    "collision/021_drive_motor_mount_v11_2_19.obj",
+    "collision/021_drive_motor_mount_v11_2_20.obj",
+    "collision/021_drive_motor_mount_v11_2_21.obj",
+    "collision/021_drive_motor_mount_v11_2_22.obj",
+    "collision/021_drive_motor_mount_v11_2_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  },
+  {
+   "name": "REF LeKiwi / drive_motor_mount-v11",
+   "visual": "visual/022_drive_motor_mount_v11.obj",
+   "volume_cm3": 6.02,
+   "collision": [
+    "collision/022_drive_motor_mount_v11_00.obj",
+    "collision/022_drive_motor_mount_v11_01.obj",
+    "collision/022_drive_motor_mount_v11_02.obj",
+    "collision/022_drive_motor_mount_v11_03.obj",
+    "collision/022_drive_motor_mount_v11_04.obj",
+    "collision/022_drive_motor_mount_v11_05.obj",
+    "collision/022_drive_motor_mount_v11_06.obj",
+    "collision/022_drive_motor_mount_v11_07.obj",
+    "collision/022_drive_motor_mount_v11_08.obj",
+    "collision/022_drive_motor_mount_v11_09.obj",
+    "collision/022_drive_motor_mount_v11_10.obj",
+    "collision/022_drive_motor_mount_v11_11.obj",
+    "collision/022_drive_motor_mount_v11_12.obj",
+    "collision/022_drive_motor_mount_v11_13.obj",
+    "collision/022_drive_motor_mount_v11_14.obj",
+    "collision/022_drive_motor_mount_v11_15.obj"
+   ],
+   "collision_method": "coacd(16)"
+  },
+  {
+   "name": "REF LeKiwi / lipo_battery_mount-v3",
+   "visual": "visual/023_lipo_battery_mount_v3.obj",
+   "volume_cm3": 38.02,
+   "collision": [
+    "collision/023_lipo_battery_mount_v3_00.obj",
+    "collision/023_lipo_battery_mount_v3_01.obj",
+    "collision/023_lipo_battery_mount_v3_02.obj",
+    "collision/023_lipo_battery_mount_v3_03.obj",
+    "collision/023_lipo_battery_mount_v3_04.obj",
+    "collision/023_lipo_battery_mount_v3_05.obj"
+   ],
+   "collision_method": "coacd(6)"
+  },
+  {
+   "name": "REF LeKiwi / omni_wheel_mount-v5-1",
+   "visual": "visual/024_omni_wheel_mount_v5_1.obj",
+   "volume_cm3": 15.73,
+   "collision": [
+    "collision/024_omni_wheel_mount_v5_1_00.obj",
+    "collision/024_omni_wheel_mount_v5_1_01.obj",
+    "collision/024_omni_wheel_mount_v5_1_02.obj",
+    "collision/024_omni_wheel_mount_v5_1_03.obj",
+    "collision/024_omni_wheel_mount_v5_1_04.obj",
+    "collision/024_omni_wheel_mount_v5_1_05.obj",
+    "collision/024_omni_wheel_mount_v5_1_06.obj",
+    "collision/024_omni_wheel_mount_v5_1_07.obj",
+    "collision/024_omni_wheel_mount_v5_1_08.obj",
+    "collision/024_omni_wheel_mount_v5_1_09.obj",
+    "collision/024_omni_wheel_mount_v5_1_10.obj",
+    "collision/024_omni_wheel_mount_v5_1_11.obj",
+    "collision/024_omni_wheel_mount_v5_1_12.obj",
+    "collision/024_omni_wheel_mount_v5_1_13.obj",
+    "collision/024_omni_wheel_mount_v5_1_14.obj",
+    "collision/024_omni_wheel_mount_v5_1_15.obj",
+    "collision/024_omni_wheel_mount_v5_1_16.obj",
+    "collision/024_omni_wheel_mount_v5_1_17.obj",
+    "collision/024_omni_wheel_mount_v5_1_18.obj",
+    "collision/024_omni_wheel_mount_v5_1_19.obj",
+    "collision/024_omni_wheel_mount_v5_1_20.obj",
+    "collision/024_omni_wheel_mount_v5_1_21.obj",
+    "collision/024_omni_wheel_mount_v5_1_22.obj",
+    "collision/024_omni_wheel_mount_v5_1_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  },
+  {
+   "name": "REF LeKiwi / omni_wheel_mount-v5-2",
+   "visual": "visual/025_omni_wheel_mount_v5_2.obj",
+   "volume_cm3": 15.73,
+   "collision": [
+    "collision/025_omni_wheel_mount_v5_2_00.obj",
+    "collision/025_omni_wheel_mount_v5_2_01.obj",
+    "collision/025_omni_wheel_mount_v5_2_02.obj",
+    "collision/025_omni_wheel_mount_v5_2_03.obj",
+    "collision/025_omni_wheel_mount_v5_2_04.obj",
+    "collision/025_omni_wheel_mount_v5_2_05.obj",
+    "collision/025_omni_wheel_mount_v5_2_06.obj",
+    "collision/025_omni_wheel_mount_v5_2_07.obj",
+    "collision/025_omni_wheel_mount_v5_2_08.obj",
+    "collision/025_omni_wheel_mount_v5_2_09.obj",
+    "collision/025_omni_wheel_mount_v5_2_10.obj",
+    "collision/025_omni_wheel_mount_v5_2_11.obj",
+    "collision/025_omni_wheel_mount_v5_2_12.obj",
+    "collision/025_omni_wheel_mount_v5_2_13.obj",
+    "collision/025_omni_wheel_mount_v5_2_14.obj",
+    "collision/025_omni_wheel_mount_v5_2_15.obj",
+    "collision/025_omni_wheel_mount_v5_2_16.obj",
+    "collision/025_omni_wheel_mount_v5_2_17.obj",
+    "collision/025_omni_wheel_mount_v5_2_18.obj",
+    "collision/025_omni_wheel_mount_v5_2_19.obj",
+    "collision/025_omni_wheel_mount_v5_2_20.obj",
+    "collision/025_omni_wheel_mount_v5_2_21.obj",
+    "collision/025_omni_wheel_mount_v5_2_22.obj",
+    "collision/025_omni_wheel_mount_v5_2_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  },
+  {
+   "name": "REF LeKiwi / omni_wheel_mount-v5",
+   "visual": "visual/026_omni_wheel_mount_v5.obj",
+   "volume_cm3": 15.73,
+   "collision": [
+    "collision/026_omni_wheel_mount_v5_00.obj",
+    "collision/026_omni_wheel_mount_v5_01.obj",
+    "collision/026_omni_wheel_mount_v5_02.obj",
+    "collision/026_omni_wheel_mount_v5_03.obj",
+    "collision/026_omni_wheel_mount_v5_04.obj",
+    "collision/026_omni_wheel_mount_v5_05.obj",
+    "collision/026_omni_wheel_mount_v5_06.obj",
+    "collision/026_omni_wheel_mount_v5_07.obj",
+    "collision/026_omni_wheel_mount_v5_08.obj",
+    "collision/026_omni_wheel_mount_v5_09.obj",
+    "collision/026_omni_wheel_mount_v5_10.obj",
+    "collision/026_omni_wheel_mount_v5_11.obj",
+    "collision/026_omni_wheel_mount_v5_12.obj",
+    "collision/026_omni_wheel_mount_v5_13.obj",
+    "collision/026_omni_wheel_mount_v5_14.obj",
+    "collision/026_omni_wheel_mount_v5_15.obj",
+    "collision/026_omni_wheel_mount_v5_16.obj",
+    "collision/026_omni_wheel_mount_v5_17.obj",
+    "collision/026_omni_wheel_mount_v5_18.obj",
+    "collision/026_omni_wheel_mount_v5_19.obj",
+    "collision/026_omni_wheel_mount_v5_20.obj",
+    "collision/026_omni_wheel_mount_v5_21.obj",
+    "collision/026_omni_wheel_mount_v5_22.obj",
+    "collision/026_omni_wheel_mount_v5_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  },
+  {
+   "name": "REF LeKiwi / servo_controller_mount-v3",
+   "visual": "visual/027_servo_controller_mount_v3.obj",
+   "volume_cm3": 16.0,
+   "collision": [
+    "collision/027_servo_controller_mount_v3_00.obj",
+    "collision/027_servo_controller_mount_v3_01.obj",
+    "collision/027_servo_controller_mount_v3_02.obj",
+    "collision/027_servo_controller_mount_v3_03.obj",
+    "collision/027_servo_controller_mount_v3_04.obj",
+    "collision/027_servo_controller_mount_v3_05.obj",
+    "collision/027_servo_controller_mount_v3_06.obj",
+    "collision/027_servo_controller_mount_v3_07.obj",
+    "collision/027_servo_controller_mount_v3_08.obj",
+    "collision/027_servo_controller_mount_v3_09.obj",
+    "collision/027_servo_controller_mount_v3_10.obj",
+    "collision/027_servo_controller_mount_v3_11.obj",
+    "collision/027_servo_controller_mount_v3_12.obj",
+    "collision/027_servo_controller_mount_v3_13.obj",
+    "collision/027_servo_controller_mount_v3_14.obj",
+    "collision/027_servo_controller_mount_v3_15.obj",
+    "collision/027_servo_controller_mount_v3_16.obj",
+    "collision/027_servo_controller_mount_v3_17.obj",
+    "collision/027_servo_controller_mount_v3_18.obj",
+    "collision/027_servo_controller_mount_v3_19.obj",
+    "collision/027_servo_controller_mount_v3_20.obj",
+    "collision/027_servo_controller_mount_v3_21.obj",
+    "collision/027_servo_controller_mount_v3_22.obj"
+   ],
+   "collision_method": "coacd(23)"
+  },
+  {
+   "name": "REF LeKiwi / omni wheel front-right",
+   "visual": "visual/028_omni_wheel_front_right.obj",
+   "volume_cm3": 101.71,
+   "collision": [
+    "collision/028_omni_wheel_front_right_00.obj",
+    "collision/028_omni_wheel_front_right_01.obj",
+    "collision/028_omni_wheel_front_right_02.obj",
+    "collision/028_omni_wheel_front_right_03.obj",
+    "collision/028_omni_wheel_front_right_04.obj",
+    "collision/028_omni_wheel_front_right_05.obj",
+    "collision/028_omni_wheel_front_right_06.obj",
+    "collision/028_omni_wheel_front_right_07.obj",
+    "collision/028_omni_wheel_front_right_08.obj",
+    "collision/028_omni_wheel_front_right_09.obj",
+    "collision/028_omni_wheel_front_right_10.obj",
+    "collision/028_omni_wheel_front_right_11.obj",
+    "collision/028_omni_wheel_front_right_12.obj",
+    "collision/028_omni_wheel_front_right_13.obj",
+    "collision/028_omni_wheel_front_right_14.obj",
+    "collision/028_omni_wheel_front_right_15.obj",
+    "collision/028_omni_wheel_front_right_16.obj",
+    "collision/028_omni_wheel_front_right_17.obj",
+    "collision/028_omni_wheel_front_right_18.obj",
+    "collision/028_omni_wheel_front_right_19.obj",
+    "collision/028_omni_wheel_front_right_20.obj",
+    "collision/028_omni_wheel_front_right_21.obj",
+    "collision/028_omni_wheel_front_right_22.obj",
+    "collision/028_omni_wheel_front_right_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  },
+  {
+   "name": "REF LeKiwi / omni wheel back",
+   "visual": "visual/029_omni_wheel_back.obj",
+   "volume_cm3": 115.61,
+   "collision": [
+    "collision/029_omni_wheel_back_00.obj",
+    "collision/029_omni_wheel_back_01.obj",
+    "collision/029_omni_wheel_back_02.obj",
+    "collision/029_omni_wheel_back_03.obj",
+    "collision/029_omni_wheel_back_04.obj",
+    "collision/029_omni_wheel_back_05.obj",
+    "collision/029_omni_wheel_back_06.obj",
+    "collision/029_omni_wheel_back_07.obj",
+    "collision/029_omni_wheel_back_08.obj",
+    "collision/029_omni_wheel_back_09.obj",
+    "collision/029_omni_wheel_back_10.obj",
+    "collision/029_omni_wheel_back_11.obj",
+    "collision/029_omni_wheel_back_12.obj",
+    "collision/029_omni_wheel_back_13.obj",
+    "collision/029_omni_wheel_back_14.obj",
+    "collision/029_omni_wheel_back_15.obj",
+    "collision/029_omni_wheel_back_16.obj",
+    "collision/029_omni_wheel_back_17.obj",
+    "collision/029_omni_wheel_back_18.obj",
+    "collision/029_omni_wheel_back_19.obj",
+    "collision/029_omni_wheel_back_20.obj",
+    "collision/029_omni_wheel_back_21.obj",
+    "collision/029_omni_wheel_back_22.obj",
+    "collision/029_omni_wheel_back_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  },
+  {
+   "name": "REF LeKiwi / omni wheel front-left",
+   "visual": "visual/030_omni_wheel_front_left.obj",
+   "volume_cm3": 115.14,
+   "collision": [
+    "collision/030_omni_wheel_front_left_00.obj",
+    "collision/030_omni_wheel_front_left_01.obj",
+    "collision/030_omni_wheel_front_left_02.obj",
+    "collision/030_omni_wheel_front_left_03.obj",
+    "collision/030_omni_wheel_front_left_04.obj",
+    "collision/030_omni_wheel_front_left_05.obj",
+    "collision/030_omni_wheel_front_left_06.obj",
+    "collision/030_omni_wheel_front_left_07.obj",
+    "collision/030_omni_wheel_front_left_08.obj",
+    "collision/030_omni_wheel_front_left_09.obj",
+    "collision/030_omni_wheel_front_left_10.obj",
+    "collision/030_omni_wheel_front_left_11.obj",
+    "collision/030_omni_wheel_front_left_12.obj",
+    "collision/030_omni_wheel_front_left_13.obj",
+    "collision/030_omni_wheel_front_left_14.obj",
+    "collision/030_omni_wheel_front_left_15.obj",
+    "collision/030_omni_wheel_front_left_16.obj",
+    "collision/030_omni_wheel_front_left_17.obj",
+    "collision/030_omni_wheel_front_left_18.obj",
+    "collision/030_omni_wheel_front_left_19.obj",
+    "collision/030_omni_wheel_front_left_20.obj",
+    "collision/030_omni_wheel_front_left_21.obj",
+    "collision/030_omni_wheel_front_left_22.obj",
+    "collision/030_omni_wheel_front_left_23.obj"
+   ],
+   "collision_method": "coacd(24)"
+  }
+ ]
+}

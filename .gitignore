@@ -18,3 +18,9 @@ __pycache__/
 /build/
 /install/
 /log/
+
+# Draft and exploration: raw data, trained policies and binaries stay local.
+/draft/**/data/
+/draft/**/.venv/
+/draft/**/.sdk/
+/draft/**/.pip.pyz
