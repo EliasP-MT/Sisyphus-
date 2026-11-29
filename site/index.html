@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sisyphus: modular delivery robot · Leukerbad Robotics Hackathon 2026</title>
+<meta name="description" content="Sisyphus is a low-cost, modular mobile robot for repetitive indoor delivery, built in 48 hours at the 2026 Leukerbad Robotics Hackathon. 1st place in the Autonomous Urban Services track and 1st place overall.">
+<meta property="og:title" content="Sisyphus: modular delivery robot">
+<meta property="og:description" content="Built in 48 hours at the 2026 Leukerbad Robotics Hackathon. 1st place overall.">
+<meta property="og:image" content="assets/img/robot.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23ff5a5f'/><text x='16' y='22' font-size='17' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'>S</text></svg>">
+<style>
+  :root {
+    --bg: #12151c;
+    --bg-2: #181c25;
+    --panel: #1c212c;
+    --line: #2b3240;
+    --text: #eef1f5;
+    --muted: #9ba5b4;
+    --red: #ff5a5f;
+    --cyan: #5ec8f2;
+    --amber: #f2b84b;
+    --green: #3ecf8e;
+    --radius: 14px;
+    --max: 1180px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, video { display: block; max-width: 100%; }
+  a { color: inherit; }
+  h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: clamp(28px, 4vw, 42px); }
+  h3 { font-size: 19px; }
+  p { margin: 0; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  section { padding: 96px 0; border-top: 1px solid var(--line); }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--red); font-weight: 700; margin-bottom: 14px;
+  }
+  .lede { color: var(--muted); font-size: 18px; max-width: 680px; margin-top: 16px; }
+  .accent { color: var(--red); }
+
+  /* Nav */
+  nav.top {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; height: 60px;
+    display: flex; align-items: center;
+    background: rgba(18, 21, 28, 0.82); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(43, 50, 64, 0.6);
+  }
+  nav.top .wrap { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  nav.top .brand { font-weight: 800; font-size: 18px; text-decoration: none; letter-spacing: 0.02em; }
+  nav.top .brand span { color: var(--red); }
+  nav.top ul { list-style: none; display: flex; gap: 26px; margin: 0; padding: 0; }
+  nav.top ul a { text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; }
+  nav.top ul a:hover { color: var(--text); }
+  @media (max-width: 860px) { nav.top ul li.opt { display: none; } }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px;
+    border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none;
+    border: 1px solid var(--line); background: var(--panel); transition: border-color .15s, transform .15s;
+  }
+  .btn:hover { border-color: var(--muted); transform: translateY(-1px); }
+  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* Hero */
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; border: 0; padding: 120px 0 80px; }
+  .hero video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% center;
+    opacity: 0.75;
+  }
+  .hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(18,21,28,0.95) 0%, rgba(18,21,28,0.7) 45%, rgba(18,21,28,0.1) 100%),
+                linear-gradient(0deg, var(--bg) 0%, transparent 30%);
+  }
+  .hero .wrap { position: relative; z-index: 1; width: 100%; }
+  .hero h1 { font-size: clamp(64px, 11vw, 140px); font-weight: 800; letter-spacing: -0.03em; }
+  .hero .tagline { font-size: clamp(19px, 2.2vw, 24px); max-width: 560px; margin-top: 18px; color: #d7dce4; }
+  .awards { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .award {
+    display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px;
+    border: 1px solid rgba(255, 90, 95, 0.45); background: rgba(255, 90, 95, 0.08); border-radius: 12px;
+  }
+  .award svg { width: 26px; height: 26px; flex: none; color: var(--red); }
+  .award b { display: block; font-size: 15px; }
+  .award small { color: var(--muted); font-size: 13px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .hero-meta { margin-top: 40px; color: var(--muted); font-size: 14px; }
+
+  /* Problem */
+  .problem-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
+  .big-stat { font-size: clamp(96px, 15vw, 180px); font-weight: 800; line-height: 0.9; color: transparent; -webkit-text-stroke: 2px var(--red); letter-spacing: -0.04em; }
+  .calc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+  .calc div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .calc b { display: block; font-size: 22px; }
+  .calc .res b { color: var(--red); }
+  .calc small { color: var(--muted); font-size: 13px; }
+  .source { color: var(--muted); font-size: 12px; margin-top: 14px; }
+  @media (max-width: 860px) { .problem-grid { grid-template-columns: 1fr; gap: 28px; } .calc { grid-template-columns: 1fr; } }
+
+  /* Video */
+  .video-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 24px; margin-top: 40px; align-items: start; }
+  .frame { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .frame.wide { aspect-ratio: 16 / 9; }
+  .frame.wide iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .frame.tall video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
+  .caption { color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .caption a { color: var(--cyan); }
+  @media (max-width: 860px) { .video-grid { grid-template-columns: 1fr; } .frame.tall { max-width: 360px; } }
+
+  /* Pipeline */
+  .usecase > img, .robot-grid > img { max-height: 440px; width: auto; margin: 0 auto; }
+  .usecase { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-top: 40px; }
+  .points { display: grid; gap: 22px; }
+  .points h3 { color: var(--red); font-size: 17px; margin-bottom: 4px; }
+  .points p { color: var(--muted); }
+  .pipeline { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; counter-reset: step; }
+  .pipeline li {
+    position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 14px; font-size: 14px; counter-increment: step;
+  }
+  .pipeline li::before { content: counter(step, decimal-leading-zero); display: block; color: var(--red); font-weight: 700; font-size: 12px; letter-spacing: 0.12em; margin-bottom: 6px; }
+  .pipeline li b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .pipeline li span { color: var(--muted); font-size: 13px; line-height: 1.45; display: block; }
+  .loop-note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .loop-note b { color: var(--text); }
+  @media (max-width: 1000px) { .pipeline { grid-template-columns: repeat(2, 1fr); } .usecase { grid-template-columns: 1fr; } }
+
+  /* Robot features */
+  .robot-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center; margin-top: 32px; }
+  .features { display: grid; gap: 18px; }
+  .feature { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .feature:last-child { border-bottom: 0; }
+  .feature b { color: var(--red); }
+  .feature p { color: var(--muted); }
+  .modules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 56px; }
+  .module { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 14px 16px; text-align: center; }
+  .module img { margin: 0 auto 10px; height: 150px; width: auto; object-fit: contain; }
+  .module b { font-size: 15px; }
+  .module small { display: block; color: var(--muted); font-size: 13px; }
+  .parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .parts .module img { height: 130px; }
+  @media (max-width: 860px) { .robot-grid { grid-template-columns: 1fr; } .modules { grid-template-columns: repeat(2, 1fr); } .parts { grid-template-columns: 1fr 1fr 1fr; } }
+
+  /* Competitors */
+  .table-wrap { overflow-x: auto; margin-top: 36px; border: 1px solid var(--line); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  th, td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; background: var(--bg-2); }
+  tbody th { font-weight: 700; white-space: nowrap; }
+  tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  tr.us { background: rgba(255, 90, 95, 0.07); }
+  tr.us th { color: var(--red); }
+  .mark { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+  .mark i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid; display: inline-grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; flex: none; }
+  .mark.s i { color: var(--green); }
+  .mark.p i { color: var(--amber); }
+  .mark.w i { color: var(--red); }
+  .mark span { color: var(--muted); }
+  .legend { display: flex; gap: 18px; margin-top: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .market { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .market div { border-radius: var(--radius); padding: 22px; border: 1px solid var(--line); background: var(--panel); }
+  .market b { font-size: 28px; display: block; }
+  .market .tam b { color: var(--cyan); }
+  .market .som b { color: var(--red); }
+  .market span { color: var(--muted); }
+  @media (max-width: 760px) { .market { grid-template-columns: 1fr; } }
+
+  /* Deck viewer */
+  .deck { margin-top: 36px; }
+  .deck-stage { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #0d0f14; aspect-ratio: 16 / 9; }
+  .deck-stage img, .deck-stage video { width: 100%; height: 100%; object-fit: contain; }
+  .deck-stage video { cursor: pointer; background: #000; }
+  .deck-stage [hidden] { display: none; }
+  .deck-nav {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
+    border: 1px solid var(--line); background: rgba(18,21,28,0.8); color: var(--text); cursor: pointer;
+    display: grid; place-items: center; font-size: 22px;
+  }
+  .deck-nav:hover { border-color: var(--muted); }
+  .deck-nav.prev { left: 14px; } .deck-nav.next { right: 14px; }
+  .deck-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+  .deck-count { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 14px; padding-bottom: 6px; }
+  .thumbs button { flex: none; width: 128px; aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #0d0f14; cursor: pointer; opacity: 0.55; transition: opacity .15s; }
+  .thumbs button img { width: 100%; height: 100%; object-fit: cover; }
+  .thumbs button:hover { opacity: 0.85; }
+  .thumbs button[aria-current="true"] { border-color: var(--red); opacity: 1; }
+
+  /* Tech */
+  .tech-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card .k { font-size: 11px; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+  .card h3 { color: var(--red); margin: 6px 0 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .repo-table { margin-top: 48px; }
+  .repo-table td:first-child { white-space: nowrap; }
+  .repo-table a { color: var(--cyan); text-decoration: none; font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 14px; }
+  .repo-table a:hover { text-decoration: underline; }
+  .repo-table td { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  @media (max-width: 900px) { .tech-grid { grid-template-columns: 1fr; } }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 200px; gap: 12px; margin-top: 36px; }
+  .gallery figure { margin: 0; position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #0d0f14; cursor: zoom-in; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+  .gallery figure:hover img { transform: scale(1.03); }
+  .gallery figure.contain img { object-fit: contain; padding: 12px; }
+  .gallery figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 10px; font-size: 13px; background: linear-gradient(transparent, rgba(0,0,0,0.75)); }
+  .g-a { grid-column: span 4; grid-row: span 2; }
+  .g-b { grid-column: span 2; grid-row: span 2; }
+  .g-c { grid-column: span 2; grid-row: span 2; }
+  .g-d { grid-column: span 2; }
+  .g-e { grid-column: span 2; }
+  .g-f { grid-column: span 4; grid-row: span 1; }
+  @media (max-width: 860px) { .gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 180px; } .gallery figure { grid-column: span 1 !important; grid-row: span 1 !important; } .gallery .g-a { grid-column: span 2 !important; grid-row: span 2 !important; } }
+  .lightbox { position: fixed; inset: 0; z-index: 100; background: rgba(5,6,9,0.92); display: none; place-items: center; padding: 24px; cursor: zoom-out; }
+  .lightbox.open { display: grid; }
+  .lightbox img { max-height: 90vh; max-width: 94vw; border-radius: 10px; }
+
+  /* Team */
+  .team-photo { margin-top: 36px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  .team-photo img { width: 100%; max-height: 560px; object-fit: cover; object-position: center 70%; }
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  .member { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: flex; align-items: center; gap: 16px; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,90,95,0.12); color: var(--red); display: grid; place-items: center; font-weight: 700; flex: none; }
+  .member b { display: block; font-size: 17px; }
+  .member .role { color: var(--muted); font-size: 14px; }
+  .member .contact { display: flex; gap: 10px; margin-top: 6px; }
+  .member .contact a { display: inline-flex; align-items: center; gap: 5px; color: var(--cyan); font-size: 13px; text-decoration: none; }
+  .member .contact a:hover { text-decoration: underline; }
+  .member .contact svg { width: 15px; height: 15px; }
+  @media (max-width: 900px) { .team-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .team-grid { grid-template-columns: 1fr; } }
+  .thanks { margin-top: 40px; color: var(--muted); max-width: 760px; }
+  .thanks b { color: var(--text); }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TEAM CONTACTS: edit the TEAM array in the <script> at the
+     bottom of this file (linkedin / email per member).
+     ============================================================ -->
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top">SISYPHUS<span>.</span></a>
+    <ul>
+      <li><a href="#demo">Demo</a></li>
+      <li class="opt"><a href="#usecase">Use case</a></li>
+      <li class="opt"><a href="#robot">Robot</a></li>
+      <li><a href="#pitch">Pitch deck</a></li>
+      <li class="opt"><a href="#tech">Tech</a></li>
+      <li><a href="#team">Team</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <video autoplay muted loop playsinline poster="assets/video/hero-poster.jpg" aria-hidden="true">
+    <source src="assets/video/hero.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="eyebrow">Leukerbad Robotics Hackathon 2026 · Team Lockinbad</div>
+    <h1>Sisyphus</h1>
+    <p class="tagline">A low-cost, modular mobile robot for repetitive indoor delivery. Built from scratch in <b>48 hours</b>.</p>
+    <div class="awards">
+      <div class="award">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>
+        <div><b>1st place overall</b><small>Grand Final</small></div>
+      </div>
+      <div class="award">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>
+        <div><b>1st place</b><small>Autonomous Urban Services track</small></div>
+      </div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="#demo">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Watch the demo
+      </a>
+      <a class="btn" href="#pitch">Pitch deck</a>
+      <a class="btn" href="https://github.com/EliasP-MT/Sisyphus-" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        GitHub
+      </a>
+    </div>
+    <p class="hero-meta">First mission: <b>Leukerbad Postman</b>. It reads the envelopes in a stack of letters, sorts them, and puts each one in the right mailbox, on its own.</p>
+  </div>
+</header>
+
+<!-- Problem -->
+<section id="problem">
+  <div class="wrap problem-grid">
+    <div>
+      <div class="eyebrow">The problem</div>
+      <div class="big-stat">15%</div>
+      <h2 style="margin-top:18px">of work time on assembly lines is spent walking to fetch parts.</h2>
+    </div>
+    <div>
+      <p class="lede" style="margin-top:0">Skilled people spend part of every day carrying small items from A to B. A robot can do those short, repetitive trips, so people can spend that time on their actual work.</p>
+      <div class="calc">
+        <div><b>CHF 47 / h</b><small>Average Swiss engineer (≈ CHF 90k / year)</small></div>
+        <div><b>× 50</b><small>engineers in a mid-size team</small></div>
+        <div class="res"><b>CHF 675k / yr</b><small>paid for walking, not working</small></div>
+      </div>
+      <p class="source">Source: Sedding, <i>IISE Transactions</i> (2020): worker walking time ≈ 10–15% of total work time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Demo -->
+<section id="demo">
+  <div class="wrap">
+    <div class="eyebrow">Demonstration</div>
+    <h2>Sisyphus delivering the mail</h2>
+    <p class="lede">The robot reads the mailbox labels, picks up each letter, reads the recipient's name, drives to the right mailbox, and puts the letter in the slot.</p>
+    <div class="video-grid">
+      <div>
+        <div class="frame wide">
+          <iframe src="https://drive.google.com/file/d/1YhX-ApkGoVzBIu0LkoBMFkHpJ2p-o1RC/preview" title="Sisyphus hackathon demo video" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <p class="caption">Hackathon demo · 43 seconds, sped-up footage · <a href="https://drive.google.com/file/d/1YhX-ApkGoVzBIu0LkoBMFkHpJ2p-o1RC/view?usp=sharing" target="_blank" rel="noopener">Open on Google Drive</a></p>
+      </div>
+      <div>
+        <div class="frame tall">
+          <video controls muted playsinline preload="none" poster="assets/video/build-clip-poster.jpg">
+            <source src="assets/video/build-clip.mp4" type="video/mp4">
+          </video>
+        </div>
+        <p class="caption">From the workshop: the arm picks up an envelope during development.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Use case -->
+<section id="usecase">
+  <div class="wrap">
+    <div class="eyebrow">First use case</div>
+    <h2>A hard first use case: <span class="accent">Leukerbad Postman</span></h2>
+    <div class="usecase">
+      <div class="points">
+        <div>
+          <h3>Humans and robots together</h3>
+          <p>This was the first time a robot like this appeared in Leukerbad, a town that is enthusiastic about robots.</p>
+        </div>
+        <div>
+          <h3>A full-stack challenge</h3>
+          <p>Picking, reading, sorting and placing letters. Envelopes are thin, light and floppy, which makes them one of the hardest everyday objects for a robot to handle.</p>
+        </div>
+        <div>
+          <h3>Custom hardware</h3>
+          <p>We designed and built a letter dispenser for Leukerbad: a mail box with a servo that releases one envelope at a time to the gripper.</p>
+        </div>
+      </div>
+      <img src="assets/img/render-postman.png" alt="Render of Sisyphus with the yellow mail module and an envelope in its gripper" loading="lazy" width="912" height="725">
+    </div>
+
+    <ol class="pipeline" aria-label="Delivery cycle">
+      <li><b>Survey</b><span>Read every mailbox label first</span></li>
+      <li><b>Pick</b><span>The dispenser feeds one letter to the gripper</span></li>
+      <li><b>Read</b><span>Read the recipient name with OCR from the base camera</span></li>
+      <li><b>Match</b><span>Match the name to a surveyed mailbox</span></li>
+      <li><b>Drive</b><span>Drive to the mailbox using wheel odometry</span></li>
+      <li><b>Locate</b><span>The arm camera finds the matching slot</span></li>
+      <li><b>Deliver</b><span>Put the letter in the slot, then back away</span></li>
+    </ol>
+    <p class="loop-note"><b>↻ Repeat</b> until the stack is empty. The whole cycle is driven by a <a href="https://github.com/EliasP-MT/Sisyphus-/blob/main/ros2_robot/postal_station/postal_station/tasks.py" target="_blank" rel="noopener" style="color:var(--cyan)">delivery state machine</a> running on the control PC.</p>
+  </div>
+</section>
+
+<!-- Robot -->
+<section id="robot">
+  <div class="wrap">
+    <div class="eyebrow">The robot</div>
+    <h2>One base. Many jobs.</h2>
+    <div class="robot-grid">
+      <div class="features">
+        <div class="feature"><b>Modular</b><p>Swap the top module: letters, a medicine drawer, a tray.</p></div>
+        <div class="feature"><b>Low-cost</b><p>Built for SMEs, hotels and care homes.</p></div>
+        <div class="feature"><b>Reliable</b><p>Repeats the same routes, every day.</p></div>
+        <div class="feature"><b>Precise</b><p>Places each item exactly where it belongs.</p></div>
+        <div class="feature"><b>Smart</b><p>Knows what it carries and who it's for.</p></div>
+      </div>
+      <img src="assets/img/render-robot.png" alt="Render of Sisyphus: omni-wheel base, robotic arm and open storage box" loading="lazy" width="1028" height="773">
+    </div>
+
+    <div class="modules">
+      <div class="module"><img src="assets/img/module-pharma.png" alt="Sisyphus with a pharma module holding sample vials" loading="lazy"><b>Pharma industry</b><small>Sample &amp; vial transport</small></div>
+      <div class="module"><img src="assets/img/module-hospital.png" alt="Sisyphus with a hospital medicine module" loading="lazy"><b>Hospital</b><small>Medicine drawer</small></div>
+      <div class="module"><img src="assets/img/module-watch.png" alt="Sisyphus with a watch-industry parts tray" loading="lazy"><b>Watch industry</b><small>Small parts between workstations</small></div>
+      <div class="module"><img src="assets/img/module-delivery.png" alt="Sisyphus with the yellow mail delivery module" loading="lazy"><b>Delivery services</b><small>Mail &amp; parcels</small></div>
+    </div>
+    <div class="parts">
+      <div class="module"><img src="assets/img/part-box.png" alt="CAD render of the on-demand top module" loading="lazy"><b>Adapted on-demand module</b></div>
+      <div class="module"><img src="assets/img/part-arm.png" alt="CAD render of the robotic arm and gripper" loading="lazy"><b>Interchangeable gripper</b></div>
+      <div class="module"><img src="assets/img/part-base.png" alt="CAD render of the Kiwi omni-wheel mobile base" loading="lazy"><b>Mobile base</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- Market -->
+<section id="market">
+  <div class="wrap">
+    <div class="eyebrow">Positioning</div>
+    <h2>The gap we fill</h2>
+    <p class="lede">Today's mobile robots either carry heavy loads but can't pick things up, or can pick things up but cost a lot more. Sisyphus gives up heavy payload to be affordable and modular, and to know what it carries and who it is for.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Robot</th><th scope="col">Heavy payload</th><th scope="col">Picks &amp; places items itself</th><th scope="col">Affordable</th><th scope="col">Modular</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">MiR250<small>AMR, from ~€44k</small></th>
+            <td><span class="mark s"><i>✓</i><span>250 kg</span></span></td>
+            <td><span class="mark w"><i>✕</i><span>No arm</span></span></td>
+            <td><span class="mark p"><i>–</i><span>≈ $30–50k</span></span></td>
+            <td><span class="mark s"><i>✓</i><span>Large top-module ecosystem</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">PUDU T300<small>AMR, from ~$21k</small></th>
+            <td><span class="mark s"><i>✓</i><span>300 kg</span></span></td>
+            <td><span class="mark w"><i>✕</i><span>No arm</span></span></td>
+            <td><span class="mark s"><i>✓</i><span>≈ $20k</span></span></td>
+            <td><span class="mark p"><i>–</i><span>4 proprietary modes</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">OMRON MoMa<small>Base + cobot arm, built by an integrator</small></th>
+            <td><span class="mark p"><i>–</i><span>60–90 kg</span></span></td>
+            <td><span class="mark s"><i>✓</i><span>Integrated cobot</span></span></td>
+            <td><span class="mark w"><i>✕</i><span>&gt; $100k integrated</span></span></td>
+            <td><span class="mark p"><i>–</i><span>Via integrator</span></span></td>
+          </tr>
+          <tr class="us">
+            <th scope="row">SISYPHUS<small>Hackathon prototype</small></th>
+            <td><span class="mark w"><i>✕</i><span>Light loads</span></span></td>
+            <td><span class="mark p"><i>–</i><span>Simple picking</span></span></td>
+            <td><span class="mark s"><i>✓</i><span>Low-cost by design</span></span></td>
+            <td><span class="mark s"><i>✓</i><span>Quick-swap tools &amp; top modules</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend"><span class="mark s"><i>✓</i></span>Strong <span class="mark p"><i>–</i></span>Partial <span class="mark w"><i>✕</i></span>Weak <span>· Team assessment, not measured data. Indicative prices.</span></div>
+
+    <div class="market">
+      <div class="tam"><b>TAM</b><span>Global delivery &amp; logistics</span></div>
+      <div class="sam"><b>SAM</b><span>Indoor autonomous delivery</span></div>
+      <div class="som"><b>SOM</b><span>Swiss pilot sites</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Pitch deck -->
+<section id="pitch">
+  <div class="wrap">
+    <div class="eyebrow">Final presentation</div>
+    <h2>Pitch deck</h2>
+    <p class="lede">The slides we presented at the Grand Final. Use the arrow keys or click the thumbnails to move through them.</p>
+    <div class="deck">
+      <div class="deck-stage">
+        <video id="deck-video" muted playsinline preload="metadata" poster="assets/slides/slide-01.jpg" title="Title slide animation (click to replay)">
+          <source src="assets/video/hero.mp4" type="video/mp4">
+        </video>
+        <img id="deck-img" src="assets/slides/slide-01.jpg" alt="Pitch deck slide 1 of 12" hidden>
+        <button class="deck-nav prev" type="button" aria-label="Previous slide">‹</button>
+        <button class="deck-nav next" type="button" aria-label="Next slide">›</button>
+      </div>
+      <div class="deck-bar">
+        <span class="deck-count" id="deck-count" aria-live="polite">1 / 12</span>
+        <a class="btn" href="assets/Sisyphus-pitch-deck.pdf" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          Download PDF
+        </a>
+      </div>
+      <div class="thumbs" id="deck-thumbs" role="tablist" aria-label="Slides"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Tech -->
+<section id="tech">
+  <div class="wrap">
+    <div class="eyebrow">Under the hood</div>
+    <h2>Technical overview</h2>
+    <p class="lede">A Kiwi omni-wheel base, a robotic arm, two cameras and a servo-driven envelope dispenser. A ROS&nbsp;2 runtime runs on an RDK&nbsp;X5 on the robot, and a control PC handles vision and arm planning.</p>
+    <div class="tech-grid">
+      <div class="card"><div class="k">01 · Perception</div><h3>Text recognition (OCR)</h3><p>Two cameras: one on the arm wrist, one on the base. The base camera reads the recipient names on envelopes with PP-OCRv5 Mobile, and the arm camera reads the mailbox labels.</p></div>
+      <div class="card"><div class="k">02 · Mail handling</div><h3>Custom mail hardware</h3><p>A mail storage box with a servo-driven dispenser that releases one envelope at a time to the gripper. It is a swappable top module.</p></div>
+      <div class="card"><div class="k">03 · Mailbox vision</div><h3>Slot localisation</h3><p>Detects the labels, matches the recipient, and estimates the pose of the mailbox slot from arm-camera images.</p></div>
+      <div class="card"><div class="k">04 · Motion control</div><h3>IK &amp; trajectory timing</h3><p>Inverse kinematics, trajectory timing and taught poses for the arm, built on the robot's CAD model.</p></div>
+      <div class="card"><div class="k">05 · Safety</div><h3>Self-collision avoidance</h3><p>Every arm trajectory is checked against the arm's own links, the base and the mail box, with joint limits enforced.</p></div>
+      <div class="card"><div class="k">06 · Orchestration</div><h3>ROS 2 + delivery FSM</h3><p>ROS 2 Humble on the RDK X5 runs the base, the dispenser and the arm. The control PC runs the delivery state machine, RViz and a web interface.</p></div>
+    </div>
+
+    <div class="table-wrap repo-table">
+      <table>
+        <thead><tr><th scope="col">Repository folder</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://github.com/EliasP-MT/Sisyphus-/tree/main/ros2_robot" target="_blank" rel="noopener">ros2_robot/</a></td><td>ROS 2 Humble runtime for the RDK X5, and the PC control station with RViz, a web interface and arm planning.</td></tr>
+          <tr><td><a href="https://github.com/EliasP-MT/Sisyphus-/tree/main/base_ocr" target="_blank" rel="noopener">base_ocr/</a></td><td>Base-camera capture and name matching using PP-OCRv5 Mobile.</td></tr>
+          <tr><td><a href="https://github.com/EliasP-MT/Sisyphus-/tree/main/mailbox_vision" target="_blank" rel="noopener">mailbox_vision/</a></td><td>Label detection, recipient matching and slot pose estimation from arm-camera images.</td></tr>
+          <tr><td><a href="https://github.com/EliasP-MT/Sisyphus-/tree/main/arm_control" target="_blank" rel="noopener">arm_control/</a></td><td>Inverse kinematics, trajectory timing and collision checks using the robot's CAD.</td></tr>
+          <tr><td><a href="https://github.com/EliasP-MT/Sisyphus-/tree/main/restore" target="_blank" rel="noopener">restore/</a></td><td>Archived calibration, taught poses, model downloads and pinned dependencies from the control PC.</td></tr>
+          <tr><td><a href="https://github.com/EliasP-MT/Sisyphus-/tree/main/docs" target="_blank" rel="noopener">docs/</a></td><td>ROS 2 runtime architecture, RDK troubleshooting and project photos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="links">
+      <a class="btn primary" href="https://github.com/EliasP-MT/Sisyphus-" target="_blank" rel="noopener">View the code on GitHub</a>
+      <a class="btn" href="https://github.com/EliasP-MT/Sisyphus-/blob/main/docs/ros2-runtime.md" target="_blank" rel="noopener">ROS 2 runtime architecture</a>
+      <a class="btn" href="https://github.com/EliasP-MT/Sisyphus-/blob/main/docs/rdk-troubleshooting.md" target="_blank" rel="noopener">RDK troubleshooting</a>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="eyebrow">Photos</div>
+    <h2>From Leukerbad</h2>
+    <div class="gallery">
+      <figure class="g-a"><img src="assets/img/robot.jpg" alt="Sisyphus on a gravel road in front of the Leukerbad mountains" loading="lazy"><figcaption>Sisyphus in Leukerbad</figcaption></figure>
+      <figure class="g-b"><img src="assets/video/build-clip-poster.jpg" alt="The Sisyphus arm and mail box on the workshop bench" loading="lazy"><figcaption>In the workshop</figcaption></figure>
+      <figure class="g-c"><img src="assets/img/team.jpg" alt="The six members of the Sisyphus team with the robot in front of the mountains" loading="lazy" style="object-position:30% 80%"><figcaption>Team Lockinbad</figcaption></figure>
+      <figure class="g-d contain"><img src="assets/img/render-postman.png" alt="Render of Sisyphus with the mail module" loading="lazy"><figcaption>Postman module render</figcaption></figure>
+      <figure class="g-e contain"><img src="assets/img/render-robot.png" alt="Render of Sisyphus with an empty storage box" loading="lazy"><figcaption>Base configuration render</figcaption></figure>
+      <figure class="g-f"><img src="assets/video/hero-poster.jpg" alt="Studio render of Sisyphus on a dark background" loading="lazy"><figcaption>Studio render</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section id="team">
+  <div class="wrap">
+    <div class="eyebrow">Team Lockinbad</div>
+    <h2>The people behind Sisyphus</h2>
+    <div class="team-photo"><img src="assets/img/team.jpg" alt="The Sisyphus team at the Leukerbad Robotics Hackathon" loading="lazy"></div>
+    <div class="team-grid" id="team-grid"></div>
+    <p class="thanks">Thank you to the <b>Edelweiss Innovation &amp; Intelligence Institute (EIII)</b>, <b>Pedro Jinjun Dong</b> and the <b>EuroTech Federation</b> for organising the Leukerbad Robotics Hackathon.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Sisyphus · Leukerbad Robotics Hackathon 2026 · Hackathon prototype</span>
+    <span><a href="https://github.com/EliasP-MT/Sisyphus-" target="_blank" rel="noopener">github.com/EliasP-MT/Sisyphus-</a></span>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo"><img alt=""></div>
+
+<script>
+  // ---- Team: fill in linkedin (full URL) and/or email. Empty fields are hidden. ----
+  const TEAM = [
+    { name: "Evan Ayoub",        role: "", linkedin: "https://www.linkedin.com/in/evan-ayoub/", email: "" },
+    { name: "Balthazar Bolze",   role: "", linkedin: "https://www.linkedin.com/in/balthazar-bolze-33967b296/", email: "" },
+    { name: "Jérôme Courdacy",   role: "", linkedin: "https://www.linkedin.com/in/jerome-courdacy/", email: "" },
+    { name: "Vincent Lellu",     role: "", linkedin: "https://www.linkedin.com/in/vincent-lellu/", email: "" },
+    { name: "Martin Mayer",      role: "", linkedin: "https://www.linkedin.com/in/martin-mayer-0151b631b/", email: "" },
+    { name: "Elias Pajot",       role: "", linkedin: "https://www.linkedin.com/in/elias-pajot/", email: "" },
+  ];
+
+  const ICON_IN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z"/></svg>';
+  const ICON_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+
+  const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  document.getElementById("team-grid").innerHTML = TEAM.map(m => {
+    const initials = m.name.split(" ").map(p => p[0]).join("").slice(0, 2);
+    const links = [
+      m.linkedin && `<a href="${esc(m.linkedin)}" target="_blank" rel="noopener">${ICON_IN}LinkedIn</a>`,
+      m.email && `<a href="mailto:${esc(m.email)}">${ICON_MAIL}Email</a>`,
+    ].filter(Boolean).join("");
+    return `<div class="member"><div class="avatar" aria-hidden="true">${esc(initials)}</div><div>
+      <b>${esc(m.name)}</b>${m.role ? `<div class="role">${esc(m.role)}</div>` : ""}
+      ${links ? `<div class="contact">${links}</div>` : ""}</div></div>`;
+  }).join("");
+
+  // ---- Pitch deck viewer ----
+  const N = 12;
+  const src = i => `assets/slides/slide-${String(i + 1).padStart(2, "0")}.jpg`;
+  const img = document.getElementById("deck-img");
+  // Slide 1 is the animated title video, as in the original deck; it stops on its last frame.
+  const vid = document.getElementById("deck-video");
+  let titlePlayed = false;
+  function playTitle() { vid.currentTime = 0; vid.play().catch(() => {}); titlePlayed = true; }
+  vid.addEventListener("click", playTitle);
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && cur === 0 && !titlePlayed) playTitle();
+  }, { threshold: 0.5 }).observe(vid);
+  const count = document.getElementById("deck-count");
+  const thumbs = document.getElementById("deck-thumbs");
+  let cur = 0;
+  thumbs.innerHTML = Array.from({ length: N }, (_, i) =>
+    `<button type="button" role="tab" aria-label="Slide ${i + 1}"><img src="${src(i)}" alt="" loading="lazy"></button>`).join("");
+  const btns = [...thumbs.children];
+  function show(i) {
+    cur = (i + N) % N;
+    img.src = src(cur);
+    img.alt = `Pitch deck slide ${cur + 1} of ${N}`;
+    const isTitle = cur === 0;
+    vid.hidden = !isTitle;
+    img.hidden = isTitle;
+    if (isTitle) { if (titlePlayed) playTitle(); } else vid.pause();
+    count.textContent = `${cur + 1} / ${N}`;
+    btns.forEach((b, j) => b.setAttribute("aria-current", j === cur ? "true" : "false"));
+  }
+  btns.forEach((b, i) => b.addEventListener("click", () => show(i)));
+  document.querySelector(".deck-nav.prev").addEventListener("click", () => show(cur - 1));
+  document.querySelector(".deck-nav.next").addEventListener("click", () => show(cur + 1));
+  const deck = document.getElementById("pitch");
+  document.addEventListener("keydown", e => {
+    if (lightbox.classList.contains("open")) { if (e.key === "Escape") lightbox.classList.remove("open"); return; }
+    const r = deck.getBoundingClientRect();
+    if (r.top > innerHeight * 0.6 || r.bottom < innerHeight * 0.4) return;
+    if (e.key === "ArrowRight") show(cur + 1);
+    if (e.key === "ArrowLeft") show(cur - 1);
+  });
+  show(0);
+
+  // ---- Lightbox for gallery ----
+  const lightbox = document.getElementById("lightbox");
+  document.querySelectorAll(".gallery figure").forEach(f => f.addEventListener("click", () => {
+    const i = f.querySelector("img");
+    lightbox.firstElementChild.src = i.src;
+    lightbox.firstElementChild.alt = i.alt;
+    lightbox.classList.add("open");
+  }));
+  lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+</script>
+</body>
+</html>
