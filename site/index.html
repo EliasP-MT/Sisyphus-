@@ -108,14 +108,12 @@
   @media (max-width: 860px) { .problem-grid { grid-template-columns: 1fr; gap: 28px; } .calc { grid-template-columns: 1fr; } }
 
   /* Video */
-  .video-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 24px; margin-top: 40px; align-items: start; }
+  .video-grid { max-width: 960px; margin: 40px auto 0; }
   .frame { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #000; }
   .frame.wide { aspect-ratio: 16 / 9; }
   .frame.wide iframe { width: 100%; height: 100%; border: 0; display: block; }
-  .frame.tall video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
   .caption { color: var(--muted); font-size: 14px; margin-top: 10px; }
   .caption a { color: var(--cyan); }
-  @media (max-width: 860px) { .video-grid { grid-template-columns: 1fr; } .frame.tall { max-width: 360px; } }
 
   /* Pipeline */
   .usecase > img, .robot-grid > img { max-height: 440px; width: auto; margin: 0 auto; }
@@ -243,8 +241,17 @@
   .member .contact svg { width: 15px; height: 15px; }
   @media (max-width: 900px) { .team-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .team-grid { grid-template-columns: 1fr; } }
-  .thanks { margin-top: 40px; color: var(--muted); max-width: 760px; }
-  .thanks b { color: var(--text); }
+  /* Acknowledgements */
+  .ack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px; }
+  .ack { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; display: grid; grid-template-columns: 170px 1fr; gap: 26px; align-items: center; }
+  .ack-main { grid-column: 1 / -1; grid-template-columns: 240px 1fr; }
+  .ack-logo { display: flex; align-items: center; justify-content: center; height: 100%; }
+  .ack-logo img { max-width: 100%; max-height: 90px; width: auto; }
+  .ack-main .ack-logo img { max-height: 110px; }
+  .ack h3 { margin-bottom: 8px; }
+  .ack p { color: var(--muted); font-size: 15px; }
+  .ack p b { color: var(--text); font-weight: 600; }
+  @media (max-width: 860px) { .ack-grid { grid-template-columns: 1fr; } .ack, .ack-main { grid-template-columns: 1fr; gap: 18px; } .ack-logo { justify-content: flex-start; } }
 
   footer { border-top: 1px solid var(--line); padding: 36px 0 48px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -270,6 +277,7 @@
       <li><a href="#pitch">Pitch deck</a></li>
       <li class="opt"><a href="#tech">Tech</a></li>
       <li><a href="#team">Team</a></li>
+      <li class="opt"><a href="#acknowledgements">Thanks</a></li>
     </ul>
   </div>
 </nav>
@@ -344,14 +352,6 @@
         </div>
         <p class="caption">Hackathon demo · 43 seconds, sped-up footage · <a href="https://drive.google.com/file/d/1YhX-ApkGoVzBIu0LkoBMFkHpJ2p-o1RC/view?usp=sharing" target="_blank" rel="noopener">Open on Google Drive</a></p>
       </div>
-      <div>
-        <div class="frame tall">
-          <video controls muted playsinline preload="none" poster="assets/video/build-clip-poster.jpg">
-            <source src="assets/video/build-clip.mp4" type="video/mp4">
-          </video>
-        </div>
-        <p class="caption">From the workshop: the arm picks up an envelope during development.</p>
-      </div>
     </div>
   </div>
 </section>
@@ -384,7 +384,7 @@
       <li><b>Pick</b><span>The dispenser feeds one letter to the gripper</span></li>
       <li><b>Read</b><span>Read the recipient name with OCR from the base camera</span></li>
       <li><b>Match</b><span>Match the name to a surveyed mailbox</span></li>
-      <li><b>Drive</b><span>Drive to the mailbox using wheel odometry</span></li>
+      <li><b>Drive</b><span>Drive closer to the mailbox</span></li>
       <li><b>Locate</b><span>The arm camera finds the matching slot</span></li>
       <li><b>Deliver</b><span>Put the letter in the slot, then back away</span></li>
     </ol>
@@ -546,9 +546,9 @@
     <div class="eyebrow">Photos</div>
     <h2>From Leukerbad</h2>
     <div class="gallery">
-      <figure class="g-a"><img src="assets/img/robot.jpg" alt="Sisyphus on a gravel road in front of the Leukerbad mountains" loading="lazy"><figcaption>Sisyphus in Leukerbad</figcaption></figure>
+      <figure class="g-a"><img src="assets/img/robot-crop.jpg" data-full="assets/img/robot.jpg" alt="Sisyphus on a gravel road in front of the Leukerbad mountains" loading="lazy"><figcaption>Sisyphus in Leukerbad</figcaption></figure>
       <figure class="g-b"><img src="assets/video/build-clip-poster.jpg" alt="The Sisyphus arm and mail box on the workshop bench" loading="lazy"><figcaption>In the workshop</figcaption></figure>
-      <figure class="g-c"><img src="assets/img/team.jpg" alt="The six members of the Sisyphus team with the robot in front of the mountains" loading="lazy" style="object-position:30% 80%"><figcaption>Team Lockinbad</figcaption></figure>
+      <figure class="g-c"><img src="assets/img/team.jpg" alt="The six members of the Sisyphus team with the robot in front of the mountains" loading="lazy" style="object-position:57% 50%"><figcaption>Team Lockinbad</figcaption></figure>
       <figure class="g-d contain"><img src="assets/img/render-postman.png" alt="Render of Sisyphus with the mail module" loading="lazy"><figcaption>Postman module render</figcaption></figure>
       <figure class="g-e contain"><img src="assets/img/render-robot.png" alt="Render of Sisyphus with an empty storage box" loading="lazy"><figcaption>Base configuration render</figcaption></figure>
       <figure class="g-f"><img src="assets/video/hero-poster.jpg" alt="Studio render of Sisyphus on a dark background" loading="lazy"><figcaption>Studio render</figcaption></figure>
@@ -563,7 +563,37 @@
     <h2>The people behind Sisyphus</h2>
     <div class="team-photo"><img src="assets/img/team.jpg" alt="The Sisyphus team at the Leukerbad Robotics Hackathon" loading="lazy"></div>
     <div class="team-grid" id="team-grid"></div>
-    <p class="thanks">Thank you to the <b>Edelweiss Innovation &amp; Intelligence Institute (EIII)</b>, <b>Pedro Jinjun Dong</b> and the <b>EuroTech Federation</b> for organising the Leukerbad Robotics Hackathon.</p>
+  </div>
+</section>
+
+<!-- Acknowledgements -->
+<section id="acknowledgements">
+  <div class="wrap">
+    <div class="eyebrow">Acknowledgements</div>
+    <h2>Thank you</h2>
+    <div class="ack-grid">
+      <div class="ack ack-main">
+        <div class="ack-logo"><img src="assets/img/logos/eiii.png" alt="EIII, Edelweiss Innovation &amp; Intelligence Institute" loading="lazy"></div>
+        <div>
+          <h3>Edelweiss Innovation &amp; Intelligence Institute (EIII)</h3>
+          <p>We thank EIII for organising the Leukerbad Robotics Hackathon and for the hardware, software and support it provided to the teams. Sisyphus would not exist without it. Thank you as well to <b>Pedro Jinjun Dong</b> and the <b>EuroTech Federation</b> for making the event happen.</p>
+        </div>
+      </div>
+      <div class="ack">
+        <a class="ack-logo" href="https://normacore.dev/" target="_blank" rel="noopener"><img src="assets/img/logos/normacore.png" alt="NormaCore" loading="lazy"></a>
+        <div>
+          <h3>NormaCore</h3>
+          <p>For the open-source ElRobot arm. Sisyphus's arm is an ElRobot, and our motion planning and collision checks are built on NormaCore's official URDF and meshes.</p>
+        </div>
+      </div>
+      <div class="ack">
+        <a class="ack-logo" href="https://developer.d-robotics.cc/" target="_blank" rel="noopener"><img src="assets/img/logos/d-robotics.png" alt="D-Robotics" loading="lazy"></a>
+        <div>
+          <h3>D-Robotics</h3>
+          <p>For the RDK X5 board, the robot's onboard computer. It runs the ROS&nbsp;2 runtime that drives the base, the letter dispenser and the arm.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -648,7 +678,7 @@
   const lightbox = document.getElementById("lightbox");
   document.querySelectorAll(".gallery figure").forEach(f => f.addEventListener("click", () => {
     const i = f.querySelector("img");
-    lightbox.firstElementChild.src = i.src;
+    lightbox.firstElementChild.src = i.dataset.full || i.src;
     lightbox.firstElementChild.alt = i.alt;
     lightbox.classList.add("open");
   }));
